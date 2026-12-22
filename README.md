@@ -1,7 +1,7 @@
 # ZED-ZEN Media Converter
 
-[![CI](https://github.com/Jamaalx/zed-zen-converter/actions/workflows/ci.yml/badge.svg)](https://github.com/Jamaalx/zed-zen-converter/actions/workflows/ci.yml)
-[![Release](https://github.com/Jamaalx/zed-zen-converter/actions/workflows/release.yml/badge.svg)](https://github.com/Jamaalx/zed-zen-converter/actions/workflows/release.yml)
+[![CI](https://github.com/Zed-Zen/zed-zen-converter/actions/workflows/ci.yml/badge.svg)](https://github.com/Zed-Zen/zed-zen-converter/actions/workflows/ci.yml)
+[![Release](https://github.com/Zed-Zen/zed-zen-converter/actions/workflows/release.yml/badge.svg)](https://github.com/Zed-Zen/zed-zen-converter/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 Professional media conversion tool powered by FFmpeg and Sharp.
@@ -12,7 +12,7 @@ Professional media conversion tool powered by FFmpeg and Sharp.
 
 ## Download
 
-Pre-built packages are published on the **[Releases page](https://github.com/Jamaalx/zed-zen-converter/releases)**
+Pre-built packages are published on the **[Releases page](https://github.com/Zed-Zen/zed-zen-converter/releases)**
 (no release has been cut yet - until the first one, [build from source](#build-from-source)):
 
 | Platform | File |
@@ -27,15 +27,17 @@ Pre-built packages are published on the **[Releases page](https://github.com/Jam
 > This is expected for an unsigned open-source app - see [Why Antivirus May Flag This App](#why-antivirus-may-flag-this-app).
 > If you prefer, [build from source](#build-from-source) yourself.
 
-Every release is built automatically from a git tag by [GitHub Actions](https://github.com/Jamaalx/zed-zen-converter/actions/workflows/release.yml), so the binaries match the source in this repository.
+Every release is built automatically from a git tag by [GitHub Actions](https://github.com/Zed-Zen/zed-zen-converter/actions/workflows/release.yml), so the binaries match the source in this repository.
 
 ---
 
 ## Features
 
-- Image Conversion (JPG, PNG, WebP, AVIF, BMP, SVG)
-- Video Conversion (MP4, AVI, WebM, MKV, MOV, GIF)
-- Document Conversion (PDF, DOCX, TXT)
+- Image Conversion to WebP, JPG, PNG, AVIF and BMP (input also: SVG, GIF, TIFF), with optional resize. Animated GIF and WebP files stay animated when converted to WebP; other formats get the first frame
+- Video Conversion to MP4, WebM, AVI, MKV, MOV and GIF (input also: FLV, WMV), with progress and cancel
+- Document Conversion between PDF, DOCX and TXT - text only: formatting, images and tables are not kept, there is no OCR, and PDF output replaces characters outside Western European (such as Romanian ă, ș, ț) with `?`
+- PDF Split (every N pages)
+- Existing files are never overwritten: a second `photo.webp` becomes `photo (1).webp`
 - Drag & Drop Interface
 - Batch Processing
 - Quality Control Slider
@@ -76,8 +78,8 @@ Some antivirus software may flag this application because:
 | Component | Library | Purpose |
 |-----------|---------|---------|
 | Desktop | [Electron](https://www.electronjs.org/) 44 | Cross-platform framework |
-| UI | [React](https://react.dev/) 18.3.1 | User interface |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) 3.4.17 | Modern CSS |
+| UI | [React](https://react.dev/) 19.3 | User interface |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) 3.4 | Modern CSS |
 | Images | [Sharp](https://sharp.pixelplumbing.com/) 0.35 | Image processing |
 | Video | [FFmpeg](https://ffmpeg.org/) static builds (6.1 Windows, 7.0 Linux, 8.0 macOS x64) via [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | Video processing (spawned directly, no wrapper library) |
 | PDF | [pdf-lib](https://pdf-lib.js.org/) 1.17.1 | PDF manipulation |
@@ -91,14 +93,14 @@ All dependencies are open source, actively maintained, and used by millions of d
 
 ### Prerequisites
 
-- Node.js 20 or newer (CI uses Node 22)
+- Node.js 22.22.2 or newer (CI uses Node 22)
 - FFmpeg is bundled via [`ffmpeg-static`](https://github.com/eugeneware/ffmpeg-static) (downloaded for your platform during `npm install`, so don't use `--ignore-scripts`); no system install needed. Supported: Windows x64, macOS x64/arm64, Linux x64/arm64
 
 ### From Source
 
 ```bash
 # Clone repository
-git clone https://github.com/Jamaalx/zed-zen-converter.git
+git clone https://github.com/Zed-Zen/zed-zen-converter.git
 cd zed-zen-converter
 
 # Install dependencies
@@ -106,6 +108,9 @@ npm install
 
 # Start development mode
 npm start
+
+# Run the tests (real sharp/FFmpeg/PDF conversions, no display needed)
+npm test
 
 # Build installer (Windows; generate-icon creates the git-ignored assets/icon.*)
 npm run generate-icon
@@ -122,7 +127,7 @@ For the full build matrix, code signing and how releases are cut, see [BUILD.md]
 
 1. **Add Files** - Drag and drop or click to browse
 2. **Select Format** - Choose output format (WebP, JPG, PNG, MP4, etc.)
-3. **Adjust Quality** - Use slider (1-100%)
+3. **Adjust Quality** - Use slider (1-100%; PNG and BMP are lossless and have none)
 4. **Select Output Folder** - Choose destination
 5. **Convert** - Click the convert button
 
@@ -132,8 +137,6 @@ For the full build matrix, code signing and how releases are cut, see [BUILD.md]
 |--------|--------|---------|----------|
 | Restaurant Menu | WebP | 85% | Menu photos |
 | Delivery App | WebP | 75% | Delivery platforms |
-| Social Media | JPG | 90% | Instagram, Facebook |
-| Archive | PNG | 100% | Lossless backup |
 
 ---
 
@@ -160,13 +163,15 @@ For code signing instructions, see [BUILD.md](./BUILD.md).
 ```
 zed-zen-converter/
 ├── src/
-│   ├── main.js           # Electron main process
+│   ├── main.js           # Electron main process (window, dialogs)
+│   ├── main/             # IPC validation and the image/video/document converters
 │   ├── preload.js        # Secure bridge to renderer
 │   ├── renderer.jsx      # React entry point
 │   ├── App.jsx           # Main React component
 │   ├── components/       # UI components
 │   └── utils/            # Helper functions
-├── .github/workflows/    # CI (lint + package) and Release (tag -> draft release)
+├── test/                 # node:test suite, fixtures generated at run time
+├── .github/workflows/    # CI (lint + test + package) and Release (tag -> draft release)
 ├── forge.config.js       # Electron Forge config (package / Windows makers)
 ├── electron-builder.config.js # dmg / AppImage / deb / NSIS wrappers
 ├── SECURITY.md           # Security documentation

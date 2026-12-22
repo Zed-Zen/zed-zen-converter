@@ -2,7 +2,7 @@ name: Release
 
 # Builds the distributables on all three platforms.
 # - on a `v*` tag push: builds AND attaches them to a DRAFT GitHub Release
-#   (review it on https://github.com/Jamaalx/zed-zen-converter/releases, then publish)
+#   (review it on https://github.com/Zed-Zen/zed-zen-converter/releases, then publish)
 # - on manual dispatch: builds only, artifacts are downloadable from the run for 7 days
 #
 # Builds are NOT code-signed (no certificate configured). See BUILD.md.
@@ -94,7 +94,7 @@ jobs:
       - name: List artifacts
         run: ls -laR artifacts
 
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+      - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           draft: true
           generate_release_notes: true

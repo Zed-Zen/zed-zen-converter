@@ -3,6 +3,7 @@
 // jsxDEV, so the packaged app rendered a blank window.
 module.exports = (_env, { mode } = {}) => ({
   target: 'web',
+  optimization: { minimize: false }, // see webpack.main.config.js
   module: {
     rules: [
       {
@@ -23,6 +24,18 @@ module.exports = (_env, { mode } = {}) => ({
       {
         test: /\.css$/,
         use: ['style-loader', 'css-loader', 'postcss-loader']
+      },
+      {
+        // Emitted next to main_window/index.html: the packaged page is loaded
+        // from file:// and Forge sets an empty publicPath, so URLs are
+        // relative to that page.
+        test: /\.woff2?$/,
+        type: 'asset/resource',
+        generator: {
+          filename: 'fonts/[name][ext]',
+          outputPath: 'main_window/',
+          publicPath: mode === 'development' ? '/main_window/' : ''
+        }
       }
     ]
   },

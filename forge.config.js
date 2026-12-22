@@ -39,7 +39,9 @@ module.exports = {
     icon: './assets/icon',
     extraResource: [
       './node_modules/sharp',
-      './node_modules/@img'
+      './node_modules/@img',
+      // license of the bundled UI font
+      './src/assets/Montserrat-OFL.txt'
     ],
   },
   rebuildConfig: {

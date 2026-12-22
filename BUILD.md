@@ -95,8 +95,8 @@ signtool sign /tr http://timestamp.digicert.com /td sha256 /fd sha256 /a "out\ma
 
 ## Build automat & release (GitHub Actions)
 
-- **CI** (`.github/workflows/ci.yml`) – la fiecare push/PR: `npm ci`, `npm run lint`,
-  `npm run package` pe Linux, pornește aplicația 20s sub Xvfb și urcă directorul
+- **CI** (`.github/workflows/ci.yml`) – la fiecare push/PR: `npm ci`, `npm run lint`, `npm test`,
+  `npm run package` pe Linux, face conversii reale în aplicația împachetată sub Xvfb (`npm run test:packaged`) și urcă directorul
   împachetat ca artifact (7 zile).
 - **Release** (`.github/workflows/release.yml`) – la un tag `v*` (sau manual din
   *Actions → Release → Run workflow*): build pe Windows / macOS (arm64) / Linux și,
@@ -109,7 +109,7 @@ Cum scoți o versiune:
 git tag v1.0.0
 git push origin main --tags
 # 2. așteaptă workflow-ul Release, apoi publică draftul de pe
-#    https://github.com/Jamaalx/zed-zen-converter/releases
+#    https://github.com/Zed-Zen/zed-zen-converter/releases
 ```
 
 ⚠️ **Build-urile din CI NU sunt semnate** (nici Windows, nici macOS – nu există certificat
@@ -190,4 +190,5 @@ signtool verify /pa /v "out\make\squirrel.windows\x64\ZedZen-Media-Converter-Set
 | `npm run make:mac` / `npm run make:linux` | dmg, respectiv AppImage + deb, în `dist/` |
 | `npm run make:nsis` | Installer NSIS (Windows, alternativ la Squirrel) |
 | `npm run lint` | ESLint (rulează și în CI) |
+| `npm test` | Testele de conversie, fără ecran (rulează și în CI) |
 | `npm run publish` | Publică (necesită configurare GitHub) |

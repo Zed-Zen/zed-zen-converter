@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added (2026-12-22)
+- Test suite (`npm test`, `node:test`, no display needed): runs the real IPC handlers against fixtures generated at run time and checks the output with sharp, FFmpeg, pdf-lib, pdf-parse and mammoth (formats, dimensions, codecs, text), plus path/format/quality validation, cancelling and file naming. CI runs it on Linux, Windows and macOS.
+- `npm run test:packaged`: starts the packaged app and runs one conversion of each kind in it. It replaces the CI check "still running after 20 seconds", which also passed when the app failed to start, because Electron then stays open with an error dialog.
+- Document conversion to TXT (PDF -> TXT, DOCX -> TXT) and TXT -> DOCX. The TXT button existed, but always failed with "not supported".
+- BMP and `.tif` files as input. BMP was accepted by the file picker but always failed, because libvips cannot read it; it is now decoded by the bundled FFmpeg.
+
+### Fixed (2026-12-22)
+- **Files were overwritten without warning**: `a/photo.jpg` and `b/photo.png` both became `photo.webp`, and older results in the output folder were replaced (a failed video conversion even deleted them). Conversions and PDF splits now pick a free name (`photo (1).webp`).
+- **The app was not offline**: the window loaded the Montserrat font from Google Fonts at every start. The font is now bundled, and a Content Security Policy stops the packaged page from loading anything remote.
+- PNG output was reduced to a 256-colour palette at every quality setting although it is offered as lossless. It is now lossless, and the quality slider is hidden for PNG.
+- Phone photos came out sideways: the EXIF orientation was dropped without being applied.
+- Transparent areas turned black in JPG output; they are now white, as in BMP output.
+- Animated GIF -> WebP kept only the first frame.
+- Resizing with only a width (or height) and "Maintain aspect ratio" off distorted the image instead of computing the other dimension.
+- Videos with odd dimensions could not be converted to MP4/MKV/MOV, and 4:4:4 sources or 100% quality produced H.264 profiles most players cannot open. Output is now 8-bit 4:2:0 with even dimensions, and 100% maps to CRF 1.
+- TXT files saved as UTF-16 or Windows-1252, or with a UTF-8 byte order mark, were garbled in the PDF.
+- PDF -> DOCX merged all lines of a paragraph; line breaks are now kept, and control characters that are not allowed in a DOCX are dropped. A PDF without text (a scan) now reports that instead of producing a document with a placeholder sentence.
+- The reason a file failed was only written to the developer console; it is now shown under the file.
+- Removing files from the list during a batch put the results on the wrong rows; the list is locked while converting.
+- PDF split: `REPORT.PDF` no longer becomes `REPORT.PDF_part1.pdf`; choosing a damaged or encrypted PDF shows an error instead of the previous file's page count; a failed split removes its partial set.
+- A cancelled or failed conversion deletes the partial file before the result is reported.
+
+### Changed (2026-12-22)
+- Conversion code moved from `src/main.js` to `src/main/` (validation, images, video, documents, IPC handlers), without a dependency on Electron.
+- The SVG output button is gone: it could only copy an SVG, and failed for every other image. SVG input is unchanged. Legacy `.doc` files are no longer offered by the file picker; they never converted.
+- Electron 44.10.1 -> 44.13.3, sharp 0.35.6, Electron Forge 8.1.2, ESLint 10.16, @babel/core 8.1, action-gh-release v3.0.4 and a refresh of everything else inside its current range. `docx`, Tailwind CSS and the Electron major stay held (see `.github/dependabot.yml`).
+
+- The bundles are no longer minified: the minifier built into webpack 5.113+ generates invalid code for `@pdf-lib/upng`, and the packaged app would not start. The files are loaded from disk, so nothing is lost.
+- Building needs Node.js 22.22.2 or newer (node-gyp 13).
+
+### Removed (2026-12-22)
+- `src/utils/imageConverter.js` (unused).
+
+### Security (2026-12-22)
+- Build-time dependencies with open advisories: `tar` 8.1, `minimatch` 11, `css-what` 8.1, `semver` 7.8 and `node-gyp` 13 (node-gyp 12 does not work with `tar` 8) through `overrides`; `glob` 14, `cross-spawn` 7.1.2, `terser` 5.51.4 and `http-proxy-middleware` 4.2.2 through updates.
+- Known and left alone, both build-time only: `npm audit` still reports `plist` < 5.0.1 (recursion in its binary parser; used when packaging for macOS, on files that come with Electron, and the fixed major could not be tested without a Mac) and `domutils` <= 4.0.2 (published during this pass; html-webpack-plugin uses it to format its own error messages, and the fix is two majors away from what its parser expects).
+
 ### Security (2026-11-01, ffmpeg)
 - FFmpeg now comes from `ffmpeg-static` 5.3 (FFmpeg 6.1.1 on Windows, 7.0.2 on Linux, 8.0 on macOS x64; static builds from gyan.dev / johnvansickle.com / evermeet.cx) instead of `@ffmpeg-installer/ffmpeg` 1.1, which shipped a 2018 FFmpeg 4.1 build and is unmaintained. FFmpeg parses untrusted media, so the old build carried years of unfixed demuxer/decoder CVEs.
 - ffmpeg is restricted to the container demuxers the app accepts (`-format_whitelist mov,mp4,matroska,webm,avi,flv,asf`) and to the `file` protocol, and paths are passed as `file:` URLs: a renamed concat list or playlist can no longer make ffmpeg read other local files or URLs.
@@ -88,5 +125,5 @@ Initial public state of the repository (Electron 32.2.5, React 18, sharp 0.33.5)
 - Windows Squirrel installer and portable zip via Electron Forge; NSIS/dmg/AppImage configs via electron-builder.
 - SECURITY.md and BUILD.md (code signing guide, in Romanian).
 
-[Unreleased]: https://github.com/Jamaalx/zed-zen-converter/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/Jamaalx/zed-zen-converter/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Zed-Zen/zed-zen-converter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Zed-Zen/zed-zen-converter/releases/tag/v1.0.0

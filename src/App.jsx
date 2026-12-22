@@ -246,6 +246,7 @@ function App() {
             <FileList 
               files={files}
               onRemove={handleRemoveFile}
+              isConverting={isConverting}
               onClearAll={handleClearAll}
             />
           </div>
