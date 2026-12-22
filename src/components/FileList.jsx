@@ -1,6 +1,8 @@
 import React from 'react';
 
-function FileList({ files, onRemove, onClearAll }) {
+// The queue is locked while a batch runs: results are written back by position,
+// so removing a row would put them on the wrong file.
+function FileList({ files, onRemove, onClearAll, isConverting }) {
   const formatFileSize = (bytes) => {
     if (bytes === 0) return '0 Bytes';
     const k = 1024;
@@ -59,7 +61,8 @@ function FileList({ files, onRemove, onClearAll }) {
         {files.length > 0 && (
           <button
             onClick={onClearAll}
-            className="px-3 py-1 text-sm text-red-400 hover:text-red-300 hover:bg-red-900 hover:bg-opacity-20 rounded transition-colors"
+            disabled={isConverting}
+            className="px-3 py-1 text-sm text-red-400 hover:text-red-300 hover:bg-red-900 hover:bg-opacity-20 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none"
           >
             Clear All
           </button>
@@ -91,13 +94,16 @@ function FileList({ files, onRemove, onClearAll }) {
                     {file.status === 'converting' && file.progress > 0 ? ` • ${file.progress}%` : ''}
                     {file.status === 'cancelled' ? ' • cancelled' : ''}
                   </p>
+                  {file.status === 'error' && file.error && (
+                    <p className="text-sm text-red-400 break-words">{file.error}</p>
+                  )}
                 </div>
               </div>
 
               <button
                 onClick={() => onRemove(index)}
-                className="ml-2 p-2 text-gray-400 hover:text-red-400 hover:bg-red-900 hover:bg-opacity-20 rounded transition-colors"
-                disabled={file.status === 'converting'}
+                className="ml-2 p-2 text-gray-400 hover:text-red-400 hover:bg-red-900 hover:bg-opacity-20 rounded transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                disabled={isConverting}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />

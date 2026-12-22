@@ -28,7 +28,6 @@ function ConversionPanel({
     { value: 'jpg', label: 'JPG', desc: 'Universal', category: 'image' },
     { value: 'png', label: 'PNG', desc: 'Lossless', category: 'image' },
     { value: 'avif', label: 'AVIF', desc: 'Best compression', category: 'image' },
-    { value: 'svg', label: 'SVG', desc: 'Vector', category: 'image' },
     { value: 'bmp', label: 'BMP', desc: 'Uncompressed', category: 'image' },
     
     // Videos
@@ -51,9 +50,9 @@ function ConversionPanel({
     
     const extensions = files.map(f => f.ext.toLowerCase());
     
-    const imageExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tiff', '.svg'];
+    const imageExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff', '.svg'];
     const videoExts = ['.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv'];
-    const docExts = ['.pdf', '.docx', '.doc', '.txt'];
+    const docExts = ['.pdf', '.docx', '.txt'];
     
     const hasImages = extensions.some(ext => imageExts.includes(ext));
     const hasVideos = extensions.some(ext => videoExts.includes(ext));
@@ -147,8 +146,8 @@ function ConversionPanel({
         )}
       </div>
 
-      {/* Quality Slider */}
-      {['webp', 'jpg', 'avif', 'png', 'mp4', 'webm', 'avi', 'mkv', 'mov'].includes(outputFormat) && (
+      {/* Quality Slider (not for PNG and BMP, which are lossless) */}
+      {['webp', 'jpg', 'avif', 'mp4', 'webm', 'avi', 'mkv', 'mov'].includes(outputFormat) && (
         <div className="mb-6">
           <label className="block text-sm font-medium text-gray-300 mb-2">
             Quality: {quality}%

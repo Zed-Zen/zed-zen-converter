@@ -12,10 +12,14 @@ function PdfSplitPanel({ onClose }) {
     const filePath = await window.electronAPI.selectPdfFile();
     if (filePath) {
       setPdfFile(filePath);
+      setPageCount(0);
       setResult(null);
       const pageInfo = await window.electronAPI.getPdfPageCount(filePath);
       if (pageInfo.success) {
         setPageCount(pageInfo.pageCount);
+      } else {
+        setPdfFile(null);
+        alert(`Cannot open this PDF: ${pageInfo.error}`);
       }
     }
   };
