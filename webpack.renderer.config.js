@@ -3,6 +3,7 @@
 // jsxDEV, so the packaged app rendered a blank window.
 module.exports = (_env, { mode } = {}) => ({
   target: 'web',
+  optimization: { minimize: false }, // see webpack.main.config.js
   module: {
     rules: [
       {
