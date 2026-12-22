@@ -31,7 +31,7 @@ export default [
   {
     // Renderer side (bundled by webpack as ES modules): React components + utils
     files: ['src/**/*.{js,jsx}'],
-    ignores: ['src/main.js', 'src/preload.js'],
+    ignores: ['src/main.js', 'src/main/**', 'src/preload.js'],
     ...eslintReact.configs.recommended,
     languageOptions: {
       ...eslintReact.configs.recommended.languageOptions,
