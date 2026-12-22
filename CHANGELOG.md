@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security (2026-12-22)
 - Build-time dependencies with open advisories: `tar` 8.1, `minimatch` 11, `css-what` 8.1, `semver` 7.8 and `node-gyp` 13 (node-gyp 12 does not work with `tar` 8) through `overrides`; `glob` 14, `cross-spawn` 7.1.2, `terser` 5.51.4 and `http-proxy-middleware` 4.2.2 through updates.
-- Known and left alone: `npm audit` still reports `plist` < 5.0.1 (recursion in its binary parser). It is used only when packaging for macOS, on files that come with Electron, and the fixed major could not be tested without a Mac.
+- Known and left alone, both build-time only: `npm audit` still reports `plist` < 5.0.1 (recursion in its binary parser; used when packaging for macOS, on files that come with Electron, and the fixed major could not be tested without a Mac) and `domutils` <= 4.0.2 (published during this pass; html-webpack-plugin uses it to format its own error messages, and the fix is two majors away from what its parser expects).
 
 ### Security (2026-11-01, ffmpeg)
 - FFmpeg now comes from `ffmpeg-static` 5.3 (FFmpeg 6.1.1 on Windows, 7.0.2 on Linux, 8.0 on macOS x64; static builds from gyan.dev / johnvansickle.com / evermeet.cx) instead of `@ffmpeg-installer/ffmpeg` 1.1, which shipped a 2018 FFmpeg 4.1 build and is unmaintained. FFmpeg parses untrusted media, so the old build carried years of unfixed demuxer/decoder CVEs.
