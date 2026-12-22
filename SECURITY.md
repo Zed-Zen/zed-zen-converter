@@ -12,14 +12,14 @@ This document explains the technology stack, security measures, and why this app
 
 | Component | Library | Version | Purpose | Weekly Downloads |
 |-----------|---------|---------|---------|------------------|
-| **Desktop Framework** | [Electron](https://www.electronjs.org/) | 44.0.0 | Cross-platform desktop app | 3M+ |
-| **UI Framework** | [React](https://react.dev/) | 18.3.1 | User interface | 25M+ |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | 3.4.17 | Modern styling | 10M+ |
-| **Image Processing** | [Sharp](https://sharp.pixelplumbing.com/) | 0.35.4 | Image conversion | 6M+ |
+| **Desktop Framework** | [Electron](https://www.electronjs.org/) | 44.13.3 | Cross-platform desktop app | 3M+ |
+| **UI Framework** | [React](https://react.dev/) | 19.3 | User interface | 25M+ |
+| **Styling** | [Tailwind CSS](https://tailwindcss.com/) | 3.4 | Modern styling | 10M+ |
+| **Image Processing** | [Sharp](https://sharp.pixelplumbing.com/) | 0.35.6 | Image conversion | 6M+ |
 | **Video Processing** | [FFmpeg](https://ffmpeg.org/) static build via ffmpeg-static (spawned directly, demuxer/protocol whitelist) | 5.3.0 (FFmpeg 6.1.1 Windows, 7.0.2 Linux, 8.0 macOS x64) | Video conversion | 3M+ |
 | **PDF Processing** | [pdf-lib](https://pdf-lib.js.org/) | 1.17.1 | PDF manipulation | 1M+ |
-| **Document Processing** | [mammoth](https://github.com/mwilliamson/mammoth.js) | 1.11.0 | DOCX reading | 300K+ |
-| **Document Creation** | [docx](https://docx.js.org/) | 9.5.1 | DOCX creation | 200K+ |
+| **Document Processing** | [mammoth](https://github.com/mwilliamson/mammoth.js) | 1.13 | DOCX reading | 300K+ |
+| **Document Creation** | [docx](https://docx.js.org/) | 9.5.3 | DOCX creation | 200K+ |
 
 **All libraries are:**
 - Open source with publicly auditable code
@@ -49,6 +49,7 @@ This document explains the technology stack, security measures, and why this app
 | Node Integration | **Disabled** | Web page cannot access Node.js APIs |
 | Context Isolation | **Enabled** | Preload scripts run in isolated context |
 | Sandbox | **Enabled** | Renderer process is sandboxed |
+| Content Security Policy | **Enabled** | The packaged page can only load its own bundled files |
 | Run as Node | **Disabled** | App cannot be hijacked as Node script |
 | ASAR Packaging | **Enabled** | Source code is packaged securely |
 
@@ -56,9 +57,10 @@ This document explains the technology stack, security measures, and why this app
 
 | Capability | How It Works |
 |------------|--------------|
-| Read files you select | Only through native file picker dialog |
-| Write converted files | Only to folder you explicitly choose |
+| Read files you select | Through the native file picker or drag & drop |
+| Write converted files | Only to folder you explicitly choose; existing files are never overwritten |
 | Open output folder | Opens in system file explorer |
+| Open a link you click | `https:` and `mailto:` only, in your browser or mail app |
 
 ### What the App CANNOT Do
 
@@ -100,6 +102,7 @@ This application makes **ZERO network requests**:
 - No license validation servers
 - No cloud storage integration
 - No crash reporting
+- No web fonts or other remote assets (builds made before the 2026-12 maintenance loaded the Montserrat font from Google Fonts at startup; it is now bundled)
 
 You can verify this by monitoring network traffic with Wireshark or your firewall.
 
@@ -135,7 +138,7 @@ You can verify this by monitoring network traffic with Wireshark or your firewal
 
 ## Source Code Audit
 
-### Main Process (main.js)
+### Main Process (main.js and main/)
 
 The main process handles:
 - Window creation
@@ -152,17 +155,10 @@ The main process handles:
 
 ### Preload Script (preload.js)
 
-Only 5 functions exposed to the web page:
-
-```javascript
-contextBridge.exposeInMainWorld('electronAPI', {
-  selectFiles: () => ipcRenderer.invoke('select-files'),
-  selectFolder: () => ipcRenderer.invoke('select-folder'),
-  getFileInfo: (filePath) => ipcRenderer.invoke('get-file-info', filePath),
-  convertFile: (options) => ipcRenderer.invoke('convert-file', options),
-  openFolder: (folderPath) => ipcRenderer.invoke('open-folder', folderPath),
-});
-```
+The web page only gets the functions listed in [src/preload.js](./src/preload.js): pick files or a folder,
+read a file's name and size, convert, cancel, split a PDF, open a folder, open a link, and read version
+information. The main process validates every argument ([src/main/validation.js](./src/main/validation.js)):
+absolute paths to existing files, a fixed list of output formats, bounded quality and size.
 
 **No dangerous APIs exposed:**
 - No `fs` (file system)
@@ -191,7 +187,7 @@ You can verify the integrity of this application by building from source:
 
 ```bash
 # Clone the repository
-git clone https://github.com/Jamaalx/zed-zen-converter.git
+git clone https://github.com/Zed-Zen/zed-zen-converter.git
 cd zed-zen-converter
 
 # Install dependencies
@@ -220,7 +216,7 @@ shasum -a 256 out/make/squirrel.windows/x64/ZedZen-Media-Converter-Setup.exe
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do NOT** open a public GitHub issue
-2. Email: [your-security-email@domain.com]
+2. Report it privately on GitHub: [Security > Report a vulnerability](https://github.com/Zed-Zen/zed-zen-converter/security/advisories/new), or email alex@zed-zen.com
 3. Include detailed steps to reproduce
 4. Allow 90 days for fix before public disclosure
 
@@ -240,6 +236,6 @@ ZED-ZEN Media Converter is a **safe, transparent, and privacy-respecting** appli
 
 ---
 
-*Last updated: December 2024*
+*Last updated: December 2026*
 *Version: 1.0.0*
 *Author: Fortitudo Vincit SRL*
