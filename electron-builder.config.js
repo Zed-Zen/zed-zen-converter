@@ -6,7 +6,7 @@
 module.exports = {
   appId: 'com.zedzen.mediaconverter',
   productName: 'ZED-ZEN Media Converter',
-  copyright: 'Copyright 2024-2026 Fortitudo Vincit SRL',
+  copyright: 'Copyright 2024-2027 Fortitudo Vincit SRL',
 
   directories: {
     output: 'dist',
